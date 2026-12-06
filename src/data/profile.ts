@@ -1,0 +1,119 @@
+// Semua data diambil dari CATATAN.md.
+// Item yang masih placeholder ([ISI ...]) sengaja dikosongkan ("") —
+// isi string-nya di sini kalau sudah siap, dan otomatis akan tampil di web.
+
+export const profile = {
+  name: "Fiqih Ardhian",
+  shortBio:
+    "Calon guru SD yang suka bikin otomasi — mengubah tugas yang berulang jadi bot yang kerja sendiri.",
+  status:
+    "Mahasiswa S1 Pendidikan Guru Sekolah Dasar (PGSD), Universitas PGRI Semarang — semester 5",
+  focus: "Membangun AI automation dengan n8n: AI Agent, bot Telegram & WhatsApp, dan integrasi API",
+  about:
+    "Saya mahasiswa PGSD semester 5 di Universitas PGRI Semarang yang membangun solusi AI automation. Saya senang belajar hal baru dan mengubah tugas yang berulang jadi alur kerja otomatis, mulai dari bot Telegram sederhana sampai asisten virtual berbasis AI yang terhubung ke n8n.",
+  roles: ["AI Automation", "n8n Builder", "Calon Guru SD"],
+  photo: "/foto-profil.jpeg",
+};
+
+export const skills = [
+  "n8n (workflow automation)",
+  "AI Agent di n8n",
+  "Telegram Bot",
+  "Supabase (database)",
+  "Integrasi Cal.com",
+  "WhatsApp",
+  "Prompting AI / Claude",
+];
+
+export type Experience = {
+  org: string;
+  role: string; // kosongkan kalau belum diisi
+  period: string;
+  points: string[];
+};
+
+export const experiences: Experience[] = [
+  {
+    org: "HIMA PGSD",
+    role: "", // [ISI JABATAN]
+    period: "2024–2025",
+    points: [], // [ISI kegiatan/kontribusi]
+  },
+];
+
+export const stats = [
+  { value: 5, suffix: "", label: "Semester di PGSD UPGRIS" },
+  { value: 30, suffix: "", label: "Node n8n di bot presensi" },
+  { value: 5, suffix: " mnt", label: "Sekali cek SPADA otomatis" },
+  { value: 2, suffix: "", label: "Proyek otomasi dibangun" },
+];
+
+// Kosongkan ("") yang belum ada. Yang kosong tidak ditampilkan.
+export const socials = {
+  instagram: "", // contoh: "https://instagram.com/username"
+  tiktok: "",
+  github: "",
+  linkedin: "",
+  email: "", // contoh: "nama@gmail.com"
+  support: "", // link Saweria/Trakteer
+};
+
+export const project = {
+  slug: "presensi-spada",
+  title: "Bot Presensi SPADA",
+  subtitle: "n8n + Telegram",
+  summary:
+    "Bot Telegram yang memberi tahu saat presensi kuliah di SPADA FIP dibuka, lalu mengirim presensi \"Present\" setelah saya tap tombol ✅ Hadir — tanpa perlu buka SPADA.",
+  problem:
+    "Sering lupa absen di SPADA, dan sinyal di kelas kadang jelek sehingga susah buka web.",
+  result: "Sudah teruji — presensi tercatat \"Present\" di SPADA.",
+  tech: ["n8n", "Telegram Bot API", "HTTP Request", "JavaScript", "Moodle Attendance"],
+  howItWorks: [
+    "Tiap 5 menit di jam kuliah, n8n login ke SIMEKAR (SSO kampus) lalu masuk ke SPADA FIP.",
+    "Mengecek apakah presensi mata kuliah yang sedang berlangsung sudah dibuka dosen.",
+    "Kalau sudah, bot Telegram mengirim pesan dengan tombol ✅ Hadir.",
+    "Setelah tombol ditekan, n8n mengisi form presensi dengan \"Present\" dan mengirim konfirmasi berhasil/gagal.",
+  ],
+  workflowFile: "/presensi-spada.json",
+  demoVideo: "/demo-presensi.mp4",
+};
+
+export const clinicProject = {
+  slug: "kiki-klinik",
+  title: "Kiki — Asisten Virtual Klinik",
+  subtitle: "n8n + AI Agent",
+  summary:
+    "Asisten virtual untuk klinik gigi yang menjawab pertanyaan pasien (harga, layanan, jadwal), membantu booking dan reschedule lewat Cal.com, mengirim pengingat jadwal, serta meneruskan kasus darurat ke staf.",
+  problem:
+    "Staf klinik harus membalas pertanyaan yang sama berulang kali, mencatat janji temu, dan mengingatkan pasien satu per satu, sehingga mudah ada chat yang terlewat atau pasien yang lupa jadwal.",
+  solution:
+    "Kiki membalas pasien 24 jam dari data resmi klinik, mengelola jadwal langsung di kalender, dan hanya meminta bantuan staf untuk hal yang memang perlu keputusan manusia.",
+  badge: "10+ workflow",
+  tech: ["n8n", "Supabase", "Cal.com", "WhatsApp", "Telegram", "Claude Haiku"],
+  features: [
+    { title: "Jawab pertanyaan pasien", desc: "Harga, layanan, jam buka, dan FAQ dijawab dari knowledge base klinik — tidak pernah menebak harga." },
+    { title: "Booking & reschedule", desc: "Mengecek slot kosong di Cal.com, menawarkan 2–3 pilihan, lalu membuat, memindah, atau membatalkan janji temu." },
+    { title: "Pengingat otomatis", desc: "Pasien diingatkan sebelum jadwal temu supaya tidak lupa datang." },
+    { title: "Follow-up & cek kehadiran", desc: "Draf pesan tindak lanjut dan pesan untuk pasien yang tidak datang disetujui staf dulu sebelum dikirim." },
+    { title: "Eskalasi darurat", desc: "Kalau pasien menyebut gejala darurat, Kiki langsung memberi nomor darurat dan memberi tahu staf saat itu juga." },
+    { title: "Ringkasan pagi untuk pemilik", desc: "Setiap pagi pemilik klinik menerima ringkasan jadwal dan hal penting lewat Telegram." },
+  ],
+  workflows: [
+    ["01", "Knowledge Ingest", "Memasukkan harga, FAQ, dan kebijakan ke knowledge base"],
+    ["02", "Inbound Assistant", "Otak utama yang membalas chat pasien"],
+    ["03", "Booking Tools", "Cek slot, booking, reschedule lewat Cal.com"],
+    ["04", "Appointment Reminders", "Pengingat jadwal otomatis"],
+    ["05·05b", "Patient Follow-up", "Draf follow-up + persetujuan staf"],
+    ["06·06b", "No-Show Check", "Cek kehadiran dan tindak lanjut pasien absen"],
+    ["07", "Staff Escalation", "Notifikasi penting/darurat ke staf"],
+    ["08", "Owner Morning Brief", "Laporan pagi untuk pemilik klinik"],
+    ["—", "Error Alert", "Memberi tahu kalau ada workflow yang gagal"],
+  ],
+  safety: [
+    "Kiki selalu mengaku sebagai asisten virtual (AI), bukan manusia.",
+    "Tidak memberi diagnosis, saran obat, atau dosis — pertanyaan medis diteruskan ke dokter gigi.",
+    "Kasus darurat: nomor darurat diberikan pertama, staf langsung diberi tahu.",
+    "Pasien yang menulis \"STOP\" tidak dikirimi pesan lagi.",
+    "Pesan proaktif hanya dikirim ke pasien yang sudah setuju.",
+  ],
+};

@@ -1,0 +1,1114 @@
+{
+  "name": "Presensi SPADA via Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */5 7-18 * * 1-6"
+            }
+          ]
+        }
+      },
+      "name": "Cek tiap 5 menit",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== JADWAL KULIAH KAMU =====\n// Ambil dari SIA (Jadwal Kuliah Per Semester).\n// cmid  = ID halaman PRESENSI MAHASISWA di SPADA FIP\n//         (buka presensi matkulnya, lihat URL: .../mod/attendance/view.php?id=XXXXXX -> XXXXXX itu cmid)\n// day   = 1 Senin, 2 Selasa, 3 Rabu, 4 Kamis, 5 Jumat, 6 Sabtu\n// start = jam mulai kuliah (format 'HH:MM')\nconst jadwal = [\n  { cmid: 111111, name: 'Contoh Matkul A', day: 1, start: '07:30' },\n  { cmid: 222222, name: 'Contoh Matkul B', day: 3, start: '13:00' }\n];\nconst SEBELUM = 10;  // mulai cek 10 menit sebelum kuliah\nconst SESUDAH = 100; // sampai 100 menit setelah jam mulai\nconst now = $now.setZone('Asia/Jakarta');\nconst menit = now.hour * 60 + now.minute;\nconst aktif = jadwal.filter(j => {\n  const [h, m] = j.start.split(':').map(Number);\n  const mulai = h * 60 + m;\n  return j.day === now.weekday && menit >= mulai - SEBELUM && menit <= mulai + SESUDAH;\n});\nif (!aktif.length) return [];\nreturn [{ json: { aktif } }];\n"
+      },
+      "name": "Ada kuliah sekarang?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u",
+              "name": "username",
+              "value": "ISI_USERNAME_SIMEKAR",
+              "type": "string"
+            },
+            {
+              "id": "p",
+              "name": "password",
+              "value": "ISI_PASSWORD_SIMEKAR",
+              "type": "string"
+            },
+            {
+              "id": "c",
+              "name": "chatId",
+              "value": "ISI_CHAT_ID_TELEGRAM",
+              "type": "string"
+            },
+            {
+              "id": "m",
+              "name": "mode",
+              "value": "={{ $('Telegram Trigger').isExecuted ? 'submit' : 'check' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.callback_query.data }}",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              },
+              "rightValue": "hadir:"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Tombol Hadir?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $json.callback_query.id }}",
+        "additionalFields": {
+          "text": "⏳ Memproses presensi..."
+        }
+      },
+      "name": "Jawab tombol",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://simekar.upgris.ac.id/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Buka halaman login",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://simekar.upgris.ac.id/iss/action",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+            },
+            {
+              "name": "Cookie",
+              "value": "={{ ([].concat($('Buka halaman login').first().json.headers['set-cookie'] || [])).map(c => c.split(';')[0]).join('; ') }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "login",
+              "value": "1"
+            },
+            {
+              "name": "username",
+              "value": "={{ $('Config').first().json.username }}"
+            },
+            {
+              "name": "password",
+              "value": "={{ $('Config').first().json.password }}"
+            }
+          ]
+        }
+      },
+      "name": "Login SIMEKAR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        944,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function jarFrom(list) {\n  const jar = {};\n  for (const r of list) {\n    let sc = (r.headers || {})['set-cookie'] || [];\n    if (!Array.isArray(sc)) sc = [sc];\n    for (const c of sc) {\n      const kv = String(c).split(';')[0];\n      const i = kv.indexOf('=');\n      if (i > 0) jar[kv.slice(0, i).trim()] = kv.slice(i + 1).trim();\n    }\n  }\n  return jar;\n}\nconst jar = jarFrom([$('Buka halaman login').first().json, $input.first().json]);\nconst cookie = Object.keys(jar).map(k => k + '=' + jar[k]).join('; ');\nif (!cookie) throw new Error('Login SIMEKAR tidak mengembalikan cookie. Cek username/password di node Config.');\nreturn [{ json: { cookie } }];\n"
+      },
+      "name": "Simpan cookie SIMEKAR",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://simekar.upgris.ac.id/iss/beranda",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+            },
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Buka beranda SIMEKAR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1392,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst html = String(r.body ?? r.data ?? '');\nif (!html.includes('/iss/out')) throw new Error('Login SIMEKAR gagal (username/password salah atau halaman berubah).');\nconst m = html.match(/https:\\/\\/simekar\\.upgris\\.ac\\.id\\/iss\\/sso\\/spada-fip\\/[a-z0-9]+/i);\nif (!m) throw new Error('Link SSO ke SPADA FIP tidak ditemukan di beranda SIMEKAR.');\nreturn [{ json: { ssoUrl: m[0], cookie: $('Simpan cookie SIMEKAR').first().json.cookie } }];\n"
+      },
+      "name": "Cari link SSO SPADA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.ssoUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+            },
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Buka SSO SPADA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1840,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst html = String(r.body ?? r.data ?? '');\nconst m = html.match(/url=(https:\\/\\/spada-fip\\.upgris\\.ac\\.id\\/auth\\/userkey\\/login\\.php\\?key=[^\"'>\\s]+)/i);\nif (!m) throw new Error('Kunci login SPADA tidak ditemukan.');\nreturn [{ json: { keyUrl: m[1].replace(/&amp;/g, '&') } }];\n"
+      },
+      "name": "Ambil kunci login SPADA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.keyUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Login SPADA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2288,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nlet sc = (r.headers || {})['set-cookie'] || [];\nif (!Array.isArray(sc)) sc = [sc];\nconst parts = [];\nfor (const c of sc) {\n  const kv = String(c).split(';')[0];\n  if (/^MoodleSession/i.test(kv) && !/=deleted$/.test(kv)) parts.push(kv.trim());\n}\nif (!parts.length) throw new Error('Login SPADA gagal: cookie MoodleSession tidak diterima.');\nreturn [{ json: { spadaCookie: parts[parts.length - 1], mode: $('Config').first().json.mode } }];\n"
+      },
+      "name": "Simpan cookie SPADA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2512,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.mode }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "submit"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Dari tombol Hadir?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cb = $('Telegram Trigger').first().json.callback_query;\nconst cfg = $('Config').first().json;\nif (String(cb.from.id) !== String(cfg.chatId)) throw new Error('Tombol ditekan oleh akun Telegram lain, diabaikan.');\nconst p = String(cb.data).split(':');\nreturn [{ json: { cmid: p[1], sessid: p[2], cookie: $input.first().json.spadaCookie } }];\n"
+      },
+      "name": "Siapkan presensi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://spada-fip.upgris.ac.id/mod/attendance/view.php?id={{ $json.cmid }}&view=5",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+            },
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Buka presensi matkul",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1952,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const prep = $('Siapkan presensi').first().json;\nconst html = String($input.first().json.body ?? $input.first().json.data ?? '');\nconst re = new RegExp('href=\"([^\"]*mod/attendance/attendance\\\\.php\\\\?sessid=' + prep.sessid + '[^\"]*)\"', 'i');\nconst m = html.match(re);\nif (!m) return [{ json: { ok: false, text: '⚠️ Sesi presensi sudah ditutup atau tidak ditemukan. Cek manual di SPADA.' } }];\nlet url = m[1].replace(/&amp;/g, '&');\nif (url.startsWith('/')) url = 'https://spada-fip.upgris.ac.id' + url;\nreturn [{ json: { ok: true, url, cookie: prep.cookie } }];\n"
+      },
+      "name": "Ambil link presensi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2176,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Link ada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+            },
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Buka form presensi",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2624,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const link = $('Ambil link presensi').first().json;\nconst html = String($input.first().json.body ?? $input.first().json.data ?? '');\nconst forms = html.match(/<form[^>]*>[\\s\\S]*?<\\/form>/gi) || [];\nconst form = forms.find(f => /name=\"status\"/i.test(f));\nif (!form) return [{ json: { ok: false, text: '⚠️ Form presensi tidak ditemukan (mungkin sudah tercatat atau sesi ditutup). Cek manual: ' + link.url } }];\nif (/name=\"studentpassword\"/i.test(form)) return [{ json: { ok: false, text: '🔑 Presensi ini butuh password dari dosen, isi manual: ' + link.url } }];\nconst attr = (tag, a) => { const m = tag.match(new RegExp(a + '=\"([^\"]*)\"', 'i')); return m ? m[1].replace(/&amp;/g, '&') : ''; };\nlet action = attr(form.match(/<form[^>]*>/i)[0], 'action') || link.url;\nif (action.startsWith('/')) action = 'https://spada-fip.upgris.ac.id' + action;\nconst fields = {};\nfor (const m of form.matchAll(/<input[^>]*>/gi)) {\n  const t = m[0];\n  const type = (attr(t, 'type') || 'text').toLowerCase();\n  const name = attr(t, 'name');\n  if (!name || name === 'cancel') continue;\n  if (type === 'hidden' || type === 'submit') fields[name] = attr(t, 'value');\n}\nlet chosen = null;\nconst radioRe = /<input[^>]*type=\"radio\"[^>]*>/gi;\nlet rm;\nwhile ((rm = radioRe.exec(form))) {\n  const t = rm[0];\n  if (attr(t, 'name') !== 'status') continue;\n  const id = attr(t, 'id');\n  let label = '';\n  const lf = id ? form.match(new RegExp('<label[^>]*for=\"' + id + '\"[^>]*>([\\\\s\\\\S]*?)</label>', 'i')) : null;\n  if (lf) label = lf[1];\n  else label = form.slice(rm.index + t.length, rm.index + t.length + 200).split('</label>')[0];\n  label = label.replace(/<[^>]+>/g, '').trim();\n  if (/present|hadir/i.test(label)) { chosen = { value: attr(t, 'value'), label }; break; }\n}\nif (!chosen) return [{ json: { ok: false, text: '⚠️ Pilihan \"Present\" tidak ditemukan di form. Cek manual: ' + link.url } }];\nfields.status = chosen.value;\nconst body = Object.keys(fields).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(fields[k])).join('&');\nreturn [{ json: { ok: true, action, body, cookie: link.cookie, label: chosen.label } }];\n"
+      },
+      "name": "Isi form presensi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2848,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Form siap?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3072,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.action }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+            },
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/x-www-form-urlencoded",
+        "body": "={{ $json.body }}"
+      },
+      "name": "Kirim presensi",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3296,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst loc = String((r.headers || {}).location || '');\nconst html = String(r.body ?? r.data ?? '');\nconst ok = (r.statusCode >= 300 && r.statusCode < 400 && /attendance\\/view\\.php/.test(loc)) || /Self-recording|tersimpan|saved/i.test(html);\nconst label = $('Isi form presensi').first().json.label;\nreturn [{ json: { text: ok ? '✅ Presensi berhasil dikirim (' + label + ').' : '❌ Presensi gagal (HTTP ' + r.statusCode + '). Coba absen manual di SPADA.' } }];\n"
+      },
+      "name": "Cek hasil",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.chatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Kirim hasil presensi",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3744,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cookie = $input.first().json.spadaCookie;\nconst aktif = $('Ada kuliah sekarang?').first().json.aktif;\nreturn aktif.map(c => ({ json: { cmid: c.cmid, name: c.name, cookie } }));\n"
+      },
+      "name": "Daftar mata kuliah",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://spada-fip.upgris.ac.id/mod/attendance/view.php?id={{ $json.cmid }}&view=5",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+            },
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Buka halaman presensi",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1696,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const sd = $getWorkflowStaticData('global');\nsd.notified = sd.notified || {};\nconst courses = $('Daftar mata kuliah').all();\nconst out = [];\n$input.all().forEach((it, idx) => {\n  const html = String(it.json.body ?? it.json.data ?? '');\n  const c = courses[idx] ? courses[idx].json : {};\n  const re = /mod\\/attendance\\/attendance\\.php\\?sessid=(\\d+)/g;\n  let m;\n  const seen = {};\n  while ((m = re.exec(html))) {\n    const sid = m[1];\n    if (seen[sid] || sd.notified[sid]) continue;\n    seen[sid] = true;\n    sd.notified[sid] = Date.now();\n    out.push({ json: { name: c.name, cmid: c.cmid, sessid: sid } });\n  }\n});\nconst cutoff = Date.now() - 3 * 86400000;\nfor (const k of Object.keys(sd.notified)) if (sd.notified[k] < cutoff) delete sd.notified[k];\nreturn out;\n"
+      },
+      "name": "Cari sesi terbuka",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.chatId }}",
+        "text": "=📚 Presensi <b>{{ $json.name }}</b> sudah dibuka.\nSudah di kelas? Tap tombol di bawah.",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Hadir",
+                    "additionalFields": {
+                      "callback_data": "=hadir:{{ $json.cmid }}:{{ $json.sessid }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Kirim tombol Hadir",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2144,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📚 Presensi SPADA via Telegram\nDibuat oleh **Fiqih Ardhian**\n\n**Setup:**\n1. Pilih credential Telegram (bot dari @BotFather) di semua node Telegram\n2. Isi node **Config**: username & password SIMEKAR, chat ID (@userinfobot)\n3. Isi jadwal di node **Ada kuliah sekarang?**\n4. Start chat dengan bot kamu, lalu Publish\n\n⚠️ Khusus **SPADA FIP UPGRIS**. Presensi baru dikirim setelah kamu tap **✅ Hadir**. Pakai akun sendiri, jangan bagikan password.",
+        "height": 420,
+        "width": 420,
+        "color": 4
+      },
+      "name": "Catatan",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Cek tiap 5 menit": {
+      "main": [
+        [
+          {
+            "node": "Ada kuliah sekarang?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ada kuliah sekarang?": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Tombol Hadir?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tombol Hadir?": {
+      "main": [
+        [
+          {
+            "node": "Jawab tombol",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Buka halaman login",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buka halaman login": {
+      "main": [
+        [
+          {
+            "node": "Login SIMEKAR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login SIMEKAR": {
+      "main": [
+        [
+          {
+            "node": "Simpan cookie SIMEKAR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simpan cookie SIMEKAR": {
+      "main": [
+        [
+          {
+            "node": "Buka beranda SIMEKAR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buka beranda SIMEKAR": {
+      "main": [
+        [
+          {
+            "node": "Cari link SSO SPADA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cari link SSO SPADA": {
+      "main": [
+        [
+          {
+            "node": "Buka SSO SPADA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buka SSO SPADA": {
+      "main": [
+        [
+          {
+            "node": "Ambil kunci login SPADA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil kunci login SPADA": {
+      "main": [
+        [
+          {
+            "node": "Login SPADA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login SPADA": {
+      "main": [
+        [
+          {
+            "node": "Simpan cookie SPADA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simpan cookie SPADA": {
+      "main": [
+        [
+          {
+            "node": "Dari tombol Hadir?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dari tombol Hadir?": {
+      "main": [
+        [
+          {
+            "node": "Siapkan presensi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Daftar mata kuliah",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Siapkan presensi": {
+      "main": [
+        [
+          {
+            "node": "Buka presensi matkul",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buka presensi matkul": {
+      "main": [
+        [
+          {
+            "node": "Ambil link presensi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil link presensi": {
+      "main": [
+        [
+          {
+            "node": "Link ada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link ada?": {
+      "main": [
+        [
+          {
+            "node": "Buka form presensi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Kirim hasil presensi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buka form presensi": {
+      "main": [
+        [
+          {
+            "node": "Isi form presensi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Isi form presensi": {
+      "main": [
+        [
+          {
+            "node": "Form siap?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form siap?": {
+      "main": [
+        [
+          {
+            "node": "Kirim presensi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Kirim hasil presensi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim presensi": {
+      "main": [
+        [
+          {
+            "node": "Cek hasil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cek hasil": {
+      "main": [
+        [
+          {
+            "node": "Kirim hasil presensi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daftar mata kuliah": {
+      "main": [
+        [
+          {
+            "node": "Buka halaman presensi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buka halaman presensi": {
+      "main": [
+        [
+          {
+            "node": "Cari sesi terbuka",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cari sesi terbuka": {
+      "main": [
+        [
+          {
+            "node": "Kirim tombol Hadir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta"
+  },
+  "pinData": {}
+}
