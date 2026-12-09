@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     title: `${p.title} — ${profile.name}`,
     description: p.summary,
     url: `/proyek/${p.slug}`,
-    images: [{ url: profile.photo, width: 1086, height: 1448, alt: `Foto ${profile.name}` }],
+    images: [{ url: profile.ogImage, width: 1200, height: 630, alt: `${profile.name} — AI Automation & n8n Builder` }],
   },
 };
 

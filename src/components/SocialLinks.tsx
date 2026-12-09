@@ -1,13 +1,15 @@
-import { socials } from "@/data/profile";
+import { socials, waLink } from "@/data/profile";
 import {
   GithubIcon,
   InstagramIcon,
   LinkedinIcon,
   MailIcon,
   TiktokIcon,
+  WhatsappIcon,
 } from "./Icons";
 
 const items = [
+  { key: "whatsapp", label: "WhatsApp", href: waLink, Icon: WhatsappIcon },
   { key: "instagram", label: "Instagram", href: socials.instagram, Icon: InstagramIcon },
   { key: "tiktok", label: "TikTok", href: socials.tiktok, Icon: TiktokIcon },
   { key: "github", label: "GitHub", href: socials.github, Icon: GithubIcon },

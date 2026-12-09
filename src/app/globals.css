@@ -169,6 +169,11 @@ body {
 }
 
 /* ---------- Foto hero "bernapas" & indikator scroll ---------- */
+.photo-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 98%);
+}
+
 .breathe {
   animation: breathe 7s ease-in-out infinite;
   transform-origin: 50% 30%;
@@ -219,6 +224,29 @@ body {
   opacity: var(--shine, 0);
   transition: opacity 0.3s;
   background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(255 160 90 / 0.16), transparent 45%);
+}
+
+/* ---------- Intro pembuka: cadangan kalau JavaScript gagal ---------- */
+.intro {
+  animation: intro-failsafe 0.4s ease 4s forwards;
+}
+
+@keyframes intro-failsafe {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* ---------- Lenis (scroll halus) ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 /* ---------- Kursor custom (desktop) ---------- */

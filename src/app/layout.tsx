@@ -48,13 +48,13 @@ export const metadata: Metadata = {
     siteName: profile.name,
     title,
     description: profile.shortBio,
-    images: [{ url: profile.photo, width: 1086, height: 1448, alt: `Foto ${profile.name}` }],
+    images: [{ url: profile.ogImage, width: 1200, height: 630, alt: `${profile.name} — AI Automation & n8n Builder` }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title,
     description: profile.shortBio,
-    images: [profile.photo],
+    images: [profile.ogImage],
   },
 };
 

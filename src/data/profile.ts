@@ -12,7 +12,9 @@ export const profile = {
   about:
     "Saya mahasiswa PGSD semester 5 di Universitas PGRI Semarang yang membangun solusi AI automation. Saya senang belajar hal baru dan mengubah tugas yang berulang jadi alur kerja otomatis, mulai dari bot Telegram sederhana sampai asisten virtual berbasis AI yang terhubung ke n8n.",
   roles: ["AI Automation", "n8n Builder", "Calon Guru SD"],
-  photo: "/foto-profil.jpeg",
+  photo: "/foto-profil.jpeg", // dipakai untuk pratinjau link (WA/IG)
+  cutout: "/foto-cutout.png", // foto tanpa background untuk hero
+  ogImage: "/og-image.jpg", // gambar pratinjau link 1200x630 (WA/IG)
 };
 
 export const skills = [
@@ -50,13 +52,21 @@ export const stats = [
 
 // Kosongkan ("") yang belum ada. Yang kosong tidak ditampilkan.
 export const socials = {
-  instagram: "", // contoh: "https://instagram.com/username"
-  tiktok: "",
+  whatsapp: "6289514171639", // format internasional, tanpa + dan tanpa 0 di depan
+  instagram: "https://instagram.com/aardhiaan87",
+  tiktok: "https://www.tiktok.com/@fiqihardhiann",
   github: "",
   linkedin: "",
-  email: "", // contoh: "nama@gmail.com"
+  email: "fiqihardhian4@gmail.com",
   support: "", // link Saweria/Trakteer
 };
+
+export const waMessage =
+  "Halo Fiqih, saya lihat portofolio kamu dan mau ngobrol soal otomasi.";
+
+export const waLink = socials.whatsapp
+  ? `https://wa.me/${socials.whatsapp}?text=${encodeURIComponent(waMessage)}`
+  : "";
 
 export const project = {
   slug: "presensi-spada",

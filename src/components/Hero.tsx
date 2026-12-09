@@ -11,21 +11,24 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { profile } from "@/data/profile";
+import { profile, waLink } from "@/data/profile";
+import { useIntroDone } from "./Providers";
+import Magnetic from "./Magnetic";
 import SplitWords from "./SplitWords";
 import RotatingText from "./RotatingText";
 import SocialLinks from "./SocialLinks";
-import { ArrowIcon } from "./Icons";
-
-const fade = (delay: number) => ({
-  initial: { opacity: 0, y: 18 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
-});
+import { ArrowIcon, WhatsappIcon } from "./Icons";
 
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
+  // Animasi masuk baru diputar setelah intro pembuka selesai.
+  const ready = useIntroDone();
+  const fade = (delay: number) => ({
+    initial: { opacity: 0, y: 18 },
+    animate: ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
+    transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
+  });
 
   // Parallax saat scroll: foto mengecil & memudar, teks besar bergeser.
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -81,7 +84,7 @@ export default function Hero() {
           </motion.p>
 
           <h1 className="mt-5 text-[2.9rem] font-bold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
-            <SplitWords text={profile.name} delay={0.2} stagger={0.12} />
+            <SplitWords text={profile.name} delay={0.2} stagger={0.12} play={ready} />
           </h1>
 
           <motion.div
@@ -98,23 +101,30 @@ export default function Hero() {
             {profile.shortBio}
           </motion.p>
 
-          <motion.div
-            {...fade(0.85)}
-            className="mt-8 flex flex-col items-center gap-4 sm:flex-row md:items-center"
-          >
-            <Link
-              href="/#proyek"
-              className="group inline-flex items-center gap-2 rounded-full bg-neon px-7 py-3.5 font-semibold text-bg shadow-[0_8px_30px_-6px_rgb(255_122_47/0.7)] transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_12px_40px_-6px_rgb(255_122_47/0.9)]"
-            >
-              Lihat Proyek
-              <ArrowIcon className="transition-transform group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href="/#kontak"
-              className="inline-flex items-center rounded-full border border-line px-6 py-3.5 font-semibold text-ink transition-colors hover:border-neon/60 hover:text-neon"
-            >
-              Hubungi saya
-            </Link>
+          <motion.div {...fade(0.85)} className="mt-8 flex flex-col items-center gap-5 md:items-start">
+            <div className="flex flex-col items-center gap-3 sm:flex-row">
+              <Magnetic>
+                <Link
+                  href="/#proyek"
+                  className="group inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-neon px-7 py-3.5 font-semibold text-bg shadow-[0_8px_30px_-6px_rgb(255_122_47/0.7)] transition-shadow hover:shadow-[0_12px_40px_-6px_rgb(255_122_47/0.9)]"
+                >
+                  Lihat Proyek
+                  <ArrowIcon className="transition-transform group-hover:translate-x-1" />
+                </Link>
+              </Magnetic>
+              {waLink && (
+                <Magnetic>
+                  <a
+                    href={waLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface/50 px-6 py-3.5 font-semibold text-ink backdrop-blur transition-colors hover:border-neon/60 hover:text-neon"
+                  >
+                    <WhatsappIcon width={20} height={20} /> Chat via WhatsApp
+                  </a>
+                </Magnetic>
+              )}
+            </div>
             <SocialLinks />
           </motion.div>
         </div>
@@ -131,23 +141,26 @@ export default function Hero() {
           />
           <motion.div
             initial={{ opacity: 0, y: 40, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={ready ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 40, scale: 0.94 }}
             transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
             style={reduce ? undefined : { x: photoMX, y: photoMY }}
             className="relative"
           >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-white/10 shadow-[0_30px_80px_-20px_rgb(255_90_40/0.55)]">
+            {/* Foto tanpa background, memudar ke bawah supaya menyatu dengan latar */}
+            <div className="photo-fade relative aspect-[3/4]">
+              {/* Lingkaran cahaya di belakang kepala */}
+              <div
+                aria-hidden
+                className="absolute left-1/2 top-[6%] aspect-square w-[78%] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_122_47/0.75),rgb(255_70_60/0.35)_45%,transparent_70%)]"
+              />
               <Image
-                src={profile.photo}
+                src={profile.cutout}
                 alt={`Foto ${profile.name}`}
                 fill
                 priority
                 sizes="(min-width: 768px) 420px, 68vw"
-                className="breathe object-cover"
-                style={{ objectPosition: "50% 20%" }}
+                className="breathe object-contain object-bottom"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/10 to-transparent" />
-              <div className="absolute inset-0 mix-blend-soft-light bg-[linear-gradient(160deg,rgb(255_160_80/0.35),transparent_55%)]" />
             </div>
 
             <motion.div
