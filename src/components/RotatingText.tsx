@@ -8,10 +8,12 @@ export default function RotatingText({
   words,
   interval = 2400,
   className = "",
+  wordClassName = "",
 }: {
   words: string[];
   interval?: number;
   className?: string;
+  wordClassName?: string;
 }) {
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
@@ -28,7 +30,7 @@ export default function RotatingText({
         <motion.span
           key={words[index]}
           aria-hidden
-          className="inline-block whitespace-nowrap"
+          className={`inline-block whitespace-nowrap ${wordClassName}`}
           initial={reduce ? { opacity: 0 } : { y: "100%", opacity: 0 }}
           animate={reduce ? { opacity: 1 } : { y: "0%", opacity: 1 }}
           exit={reduce ? { opacity: 0 } : { y: "-100%", opacity: 0 }}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Instrument_Serif, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/data/profile";
 import Providers from "@/components/Providers";
@@ -10,6 +10,13 @@ import CustomCursor from "@/components/CustomCursor";
 const grotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-grotesk",
+  display: "swap",
+});
+const instrument = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument",
   display: "swap",
 });
 const jetbrains = JetBrains_Mono({
@@ -52,17 +59,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05080d",
+  themeColor: "#0a0706",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${grotesk.variable} ${jetbrains.variable}`}>
+    <html lang="id" className={`${grotesk.variable} ${jetbrains.variable} ${instrument.variable}`}>
       <body className="min-h-dvh antialiased">
-        <div className="bg-glow" aria-hidden />
-        <div className="bg-grid" aria-hidden />
+        <div className="aurora" aria-hidden>
+          <span className="a1" />
+          <span className="a2" />
+          <span className="a3" />
+        </div>
+        <div className="grain" aria-hidden />
         <Providers>
           <Navbar />
           {children}

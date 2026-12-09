@@ -145,7 +145,7 @@ export default function PresensiSpadaPage() {
           <a
             href={project.workflowFile}
             download="presensi-spada.json"
-            className="mt-6 inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-neon px-5 py-4 text-base font-bold whitespace-nowrap sm:text-lg text-bg shadow-[0_0_30px_rgb(57_255_159/0.4)] transition-shadow hover:shadow-[0_0_44px_rgb(57_255_159/0.6)] sm:w-auto sm:px-10"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-neon px-5 py-4 text-base font-bold whitespace-nowrap sm:text-lg text-bg shadow-[0_0_30px_rgb(255_122_47/0.4)] transition-shadow hover:shadow-[0_0_44px_rgb(255_122_47/0.6)] sm:w-auto sm:px-10"
           >
             <DownloadIcon width={24} height={24} /> Download Workflow (JSON)
           </a>

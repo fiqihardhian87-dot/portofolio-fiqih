@@ -85,13 +85,13 @@ export default function CustomCursor() {
         ref={ring}
         aria-hidden
         className="pointer-events-none fixed left-0 top-0 z-[100] h-9 w-9 rounded-full border border-neon/70 opacity-0 transition-[opacity,background-color,border-color,width,height] duration-200 data-[hover=1]:border-neon data-[hover=1]:bg-neon/10"
-        style={{ boxShadow: "0 0 18px 2px rgb(57 255 159 / 0.35)" }}
+        style={{ boxShadow: "0 0 18px 2px rgb(255 122 47 / 0.35)" }}
       />
       <div
         ref={dot}
         aria-hidden
         className="pointer-events-none fixed left-0 top-0 z-[101] h-2 w-2 rounded-full bg-neon opacity-0 transition-opacity duration-200"
-        style={{ boxShadow: "0 0 10px 3px rgb(57 255 159 / 0.8)" }}
+        style={{ boxShadow: "0 0 10px 3px rgb(255 122 47 / 0.8)" }}
       />
     </>
   );

@@ -54,7 +54,7 @@ function StepIcon({
     <span
       className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border ${
         final
-          ? "border-neon bg-neon text-bg shadow-[0_0_20px_rgb(57_255_159/0.5)]"
+          ? "border-neon bg-neon text-bg shadow-[0_0_20px_rgb(255_122_47/0.5)]"
           : "border-neon/40 bg-neon/10 text-neon"
       }`}
     >

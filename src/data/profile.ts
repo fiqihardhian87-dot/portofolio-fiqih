@@ -45,7 +45,7 @@ export const stats = [
   { value: 5, suffix: "", label: "Semester di PGSD UPGRIS" },
   { value: 30, suffix: "", label: "Node n8n di bot presensi" },
   { value: 5, suffix: " mnt", label: "Sekali cek SPADA otomatis" },
-  { value: 2, suffix: "", label: "Proyek otomasi dibangun" },
+  { value: 3, suffix: "", label: "Proyek otomasi dibangun" },
 ];
 
 // Kosongkan ("") yang belum ada. Yang kosong tidak ditampilkan.
@@ -107,6 +107,8 @@ export const clinicProject = {
     ["06·06b", "No-Show Check", "Cek kehadiran dan tindak lanjut pasien absen"],
     ["07", "Staff Escalation", "Notifikasi penting/darurat ke staf"],
     ["08", "Owner Morning Brief", "Laporan pagi untuk pemilik klinik"],
+    ["09·10", "Dashboard API & Page", "Dashboard web untuk staf klinik"],
+    ["11", "Takeover Control", "Staf bisa ambil alih chat pasien atau menjeda Kiki"],
     ["—", "Error Alert", "Memberi tahu kalau ada workflow yang gagal"],
   ],
   safety: [
@@ -115,5 +117,35 @@ export const clinicProject = {
     "Kasus darurat: nomor darurat diberikan pertama, staf langsung diberi tahu.",
     "Pasien yang menulis \"STOP\" tidak dikirimi pesan lagi.",
     "Pesan proaktif hanya dikirim ke pasien yang sudah setuju.",
+  ],
+};
+
+export const igProject = {
+  slug: "auto-post-instagram",
+  title: "Auto-Post Instagram Berita AI",
+  subtitle: "n8n + AI Editor",
+  summary:
+    "Sistem yang tiga kali sehari mencari berita AI & bisnis terbaru, menulis ulang jadi konten carousel dan video berbahasa Indonesia yang mudah dipahami, lalu mempostingnya ke Instagram setelah saya setujui lewat Telegram.",
+  problem:
+    "Membuat konten berita rutin itu makan waktu: cari berita, baca, tulis ulang, desain slide, cari gambar, lalu upload — setiap hari, berkali-kali.",
+  solution:
+    "Semua langkah itu dijalankan n8n secara otomatis. Saya cukup mengecek pratinjau di Telegram, lalu menekan setuju atau tolak.",
+  badge: "59 node",
+  tech: ["n8n", "OpenAI", "Instagram Graph API", "Telegram", "Supabase", "FFmpeg"],
+  features: [
+    { title: "Cari berita otomatis", desc: "Mengumpulkan berita dari Google News, Hacker News, dan feed RSS, mengambil 50 terbaru, dan melewati berita yang sudah pernah diproses." },
+    { title: "AI editor konten", desc: "AI menulis ulang berita jadi bahasa Indonesia yang ringan, ditujukan untuk orang awam — bukan cuma yang paham teknologi." },
+    { title: "Slide & video otomatis", desc: "Desain slide dibuat dari HTML lalu dirender jadi gambar; foto dan video pendukung diambil dari Wikimedia dan diolah dengan FFmpeg." },
+    { title: "Persetujuan lewat Telegram", desc: "Sebelum terbit, pratinjau caption dan slide dikirim ke Telegram. Tidak ada yang diposting tanpa persetujuan saya." },
+    { title: "Posting ke Instagram", desc: "Setelah disetujui, carousel diunggah dan dipublikasikan lewat Instagram Graph API, lalu saya dikabari kalau berhasil." },
+    { title: "Rapi dengan sendirinya", desc: "Berita yang diposting atau ditolak dicatat supaya tidak muncul lagi, dan file lama di storage dihapus otomatis." },
+  ],
+  stack: [
+    ["n8n", "Menjalankan seluruh alur, dari jadwal sampai posting"],
+    ["OpenAI", "AI editor yang menulis ulang berita jadi konten"],
+    ["Instagram Graph API", "Mengunggah dan memublikasikan carousel"],
+    ["Telegram", "Pratinjau konten dan tombol setuju/tolak"],
+    ["Supabase Storage", "Tempat menyimpan slide dan video sebelum diposting"],
+    ["Gotenberg & FFmpeg", "Merender slide dari HTML dan mengolah video"],
   ],
 };
