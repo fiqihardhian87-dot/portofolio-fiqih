@@ -47,7 +47,7 @@ export const stats = [
   { value: 5, suffix: "", label: "Semester di PGSD UPGRIS" },
   { value: 30, suffix: "", label: "Node n8n di bot presensi" },
   { value: 5, suffix: " mnt", label: "Sekali cek SPADA otomatis" },
-  { value: 3, suffix: "", label: "Proyek otomasi dibangun" },
+  { value: 4, suffix: "", label: "Proyek otomasi dibangun" },
 ];
 
 // Kosongkan ("") yang belum ada. Yang kosong tidak ditampilkan.
@@ -98,7 +98,7 @@ export const clinicProject = {
     "Staf klinik harus membalas pertanyaan yang sama berulang kali, mencatat janji temu, dan mengingatkan pasien satu per satu, sehingga mudah ada chat yang terlewat atau pasien yang lupa jadwal.",
   solution:
     "Kiki membalas pasien 24 jam dari data resmi klinik, mengelola jadwal langsung di kalender, dan hanya meminta bantuan staf untuk hal yang memang perlu keputusan manusia.",
-  badge: "10+ workflow",
+  badge: "teruji ✅ · 10+ workflow",
   tech: ["n8n", "Supabase", "Cal.com", "WhatsApp", "Telegram", "Claude Haiku"],
   features: [
     { title: "Jawab pertanyaan pasien", desc: "Harga, layanan, jam buka, dan FAQ dijawab dari knowledge base klinik — tidak pernah menebak harga." },
@@ -140,7 +140,7 @@ export const igProject = {
     "Membuat konten berita rutin itu makan waktu: cari berita, baca, tulis ulang, desain slide, cari gambar, lalu upload — setiap hari, berkali-kali.",
   solution:
     "Semua langkah itu dijalankan n8n secara otomatis. Saya cukup mengecek pratinjau di Telegram, lalu menekan setuju atau tolak.",
-  badge: "59 node",
+  badge: "teruji ✅ · 59 node",
   tech: ["n8n", "OpenAI", "Instagram Graph API", "Telegram", "Supabase", "FFmpeg"],
   features: [
     { title: "Cari berita otomatis", desc: "Mengumpulkan berita dari Google News, Hacker News, dan feed RSS, mengambil 50 terbaru, dan melewati berita yang sudah pernah diproses." },
@@ -157,5 +157,35 @@ export const igProject = {
     ["Telegram", "Pratinjau konten dan tombol setuju/tolak"],
     ["Supabase Storage", "Tempat menyimpan slide dan video sebelum diposting"],
     ["Gotenberg & FFmpeg", "Merender slide dari HTML dan mengolah video"],
+  ],
+};
+
+export const studioProject = {
+  slug: "booking-studio-foto",
+  title: "Chatbot Booking Studio Foto",
+  subtitle: "n8n + AI Agent + WhatsApp",
+  summary:
+    "Admin WhatsApp berbasis AI untuk studio foto self-photo: menjawab pertanyaan, mengecek jadwal kosong, menahan slot, dan mengirim QRIS DP. Jadwal baru terkunci otomatis setelah pembayaran masuk.",
+  problem:
+    "Admin studio harus membalas chat yang sama berulang kali (harga, paket, jam kosong), mencatat booking manual, lalu mengecek satu per satu apakah DP sudah dibayar. Slot sering dobel atau terlanjur ditahan orang yang tidak jadi bayar.",
+  solution:
+    "Chatbot AI melayani customer 24 jam di WhatsApp, membaca jadwal langsung dari database, dan membuat QRIS DP. Pembayaran dicek otomatis, sehingga slot hanya terkunci untuk customer yang benar-benar membayar.",
+  badge: "teruji ✅ · 6 workflow",
+  tech: ["n8n", "AI Agent", "WhatsApp", "QRIS Midtrans", "Supabase", "Telegram"],
+  features: [
+    { title: "Admin AI di WhatsApp", desc: "Menjawab soal paket, harga, studio, dan kebijakan dengan bahasa santai, lalu memandu customer sampai booking selesai." },
+    { title: "Cek jadwal real-time", desc: "Jam kosong dibaca langsung dari database, jam yang sudah lewat otomatis tidak ditawarkan, dan AI tidak pernah mengarang slot." },
+    { title: "QRIS DP otomatis", desc: "Setelah customer konfirmasi, slot ditahan 15 menit dan gambar QRIS untuk DP langsung dikirim ke chat." },
+    { title: "Konfirmasi setelah bayar", desc: "Notifikasi pembayaran diverifikasi: slot jadi terkonfirmasi saat lunas, atau dilepas lagi kalau DP tidak dibayar." },
+    { title: "Admin bisa ambil alih", desc: "Begitu admin membalas sendiri dari HP studio, bot otomatis diam di chat itu supaya tidak saling sahut." },
+    { title: "Rekap & alarm untuk owner", desc: "Setiap pagi owner menerima rekap jadwal, DP, dan okupansi 7 hari di Telegram, plus peringatan kalau ada workflow yang gagal." },
+  ],
+  stack: [
+    ["n8n", "Menjalankan chatbot, booking, pembayaran, dan rekap"],
+    ["AI Agent (Claude Haiku)", "Otak admin WhatsApp yang memakai tool cek jadwal & buat booking"],
+    ["WhatsApp", "Tempat customer chat dan menerima QRIS"],
+    ["Midtrans QRIS", "Pembayaran DP dan notifikasi status bayar"],
+    ["Supabase (Postgres)", "Database slot jadwal dan status booking"],
+    ["Telegram", "Rekap harian dan peringatan error untuk owner"],
   ],
 };

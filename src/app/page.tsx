@@ -14,6 +14,7 @@ import {
   project,
   skills,
   stats,
+  studioProject,
 } from "@/data/profile";
 
 const projectCards = [
@@ -27,8 +28,17 @@ const projectCards = [
     tags: clinicProject.tech,
   },
   {
-    href: `/proyek/${igProject.slug}`,
+    href: `/proyek/${studioProject.slug}`,
     no: "02",
+    title: studioProject.title,
+    subtitle: studioProject.subtitle,
+    badge: studioProject.badge,
+    summary: studioProject.summary,
+    tags: studioProject.tech,
+  },
+  {
+    href: `/proyek/${igProject.slug}`,
+    no: "03",
     title: igProject.title,
     subtitle: igProject.subtitle,
     badge: igProject.badge,
@@ -37,7 +47,7 @@ const projectCards = [
   },
   {
     href: `/proyek/${project.slug}`,
-    no: "03",
+    no: "04",
     title: project.title,
     subtitle: project.subtitle,
     badge: "teruji ✅",
